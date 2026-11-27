@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conectar - RedSOS</title>
+  <link href="/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="/css/estilo.css" rel="stylesheet">
+</head>
+<body>
+  <nav class="navbar navbar-dark bg-dark">
+    <div class="container">
+      <span class="navbar-brand">RedSOS · Punto de ayuda</span>
+      <span id="insignia-red" class="badge text-bg-secondary">...</span>
+    </div>
+  </nav>
+
+  <main class="container py-4" style="max-width: 760px;">
+    <div class="alert alert-success mb-3">Muestra esta pantalla. La gente entra al Wi-Fi y luego abre RedSOS con el código de la derecha.</div>
+
+    <div class="row g-3 text-center">
+      <div class="col-md-6">
+        <div class="card h-100"><div class="card-body">
+          <h2 class="h5">1. Conectarse al Wi-Fi</h2>
+          <div id="qr-wifi" class="qr-caja d-none"></div>
+          <p id="red-lista" class="mb-0 mt-2 d-none">Red: <strong id="red-qr">RedSOS</strong></p>
+          <ol id="pasos-wifi" class="pasos-wifi">
+            <li>En Windows abre Zona con cobertura inalámbrica.</li>
+            <li>Pon el nombre <strong id="red">RedSOS</strong><span id="clave-linea"></span>.</li>
+            <li>Enciéndela y recarga esta página. Aquí aparecerá el QR.</li>
+          </ol>
+        </div></div>
+      </div>
+      <div class="col-md-6">
+        <div class="card h-100"><div class="card-body">
+          <h2 class="h5">2. Abrir RedSOS</h2>
+          <div id="qr-url" class="qr-caja"></div>
+          <p class="mb-0 mt-2">Dirección: <strong id="url"></strong></p>
+          <p id="qr-error" class="text-danger small mt-2 d-none"></p>
+        </div></div>
+      </div>
+    </div>
+
+    <div class="acciones mt-4">
+      <a class="btn btn-dark" href="/brigadista.html">Abrir panel del brigadista</a>
+      <a class="btn btn-outline-secondary" href="/">Ver inicio del ciudadano</a>
+    </div>
+  </main>
+
+  <script src="/js/comun.js"></script>
+  <script>
+    async function dibujarQr(id, texto) {
+      const caja = document.getElementById(id);
+      const r = await fetch('/api/qr.svg?t=' + encodeURIComponent(texto), { cache: 'no-store' });
+      if (!r.ok) throw new Error('No se pudo crear el QR.');
+      caja.innerHTML = await r.text();
+    }
+
+    (async () => {
+      try {
+        const info = await (await fetch('/api/info', { cache: 'no-store' })).json();
+        const nombre = info.red || 'RedSOS';
+        document.getElementById('red').textContent = nombre;
+        document.getElementById('red-qr').textContent = nombre;
+        const nota = document.getElementById('clave-linea');
+        if (info.wifi) {
+          document.getElementById('pasos-wifi').classList.add('d-none');
+          document.getElementById('qr-wifi').classList.remove('d-none');
+          document.getElementById('red-lista').classList.remove('d-none');
+          document.getElementById('red-lista').append(info.clave ? ' · clave ' + info.clave : '');
+          await dibujarQr('qr-wifi', info.wifi);
+        } else {
+          nota.textContent = info.clave ? ' y la clave ' + info.clave : ' y una contraseña de 8 caracteres';
+        }
+        const url = document.getElementById('url');
+        if (!info.url) {
+          url.textContent = 'No se detectó red: enciende el Wi-Fi';
+          return;
+        }
+        url.textContent = info.url;
+        await dibujarQr('qr-url', info.url);
+      } catch (err) {
+        const aviso = document.getElementById('qr-error');
+        aviso.textContent = err.message || 'No se pudo cargar el QR. Recarga la página.';
+        aviso.classList.remove('d-none');
+      }
+    })();
+  </script>
+</body>
+</html>

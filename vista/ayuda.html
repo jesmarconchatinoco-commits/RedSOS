@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pedir ayuda - RedSOS</title>
+  <link href="/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="/vendor/leaflet/leaflet.css" rel="stylesheet">
+  <link href="/css/estilo.css" rel="stylesheet">
+</head>
+<body>
+  <nav class="navbar navbar-dark bg-dark">
+    <div class="container">
+      <a class="navbar-brand" href="/">RedSOS</a>
+      <span id="insignia-red" class="badge text-bg-secondary">...</span>
+    </div>
+  </nav>
+
+  <main class="container ciudadano py-4">
+
+    <form id="form" novalidate>
+      <p class="kicker">Registrar solicitud</p>
+      <h1 class="titulo mb-3">Nombre, ayuda, lugar y prioridad</h1>
+
+      <section class="paso activo" id="paso-nombre">
+        <label class="paso-titulo" for="nombre">1. <span aria-hidden="true">👤</span> Tu nombre</label>
+        <input class="form-control form-control-lg" id="nombre" maxlength="80" autocomplete="name"
+               placeholder="Ej: María López" required>
+      </section>
+
+      <section class="paso" id="paso-tipo">
+        <p class="paso-titulo">2. Tipo de ayuda</p>
+        <div class="tipos" id="tipos">
+          <div><input type="radio" class="btn-check" name="tipo" id="t1" value="atencion_medica"><label class="btn btn-outline-primary w-100 opcion-tipo" for="t1"><span class="icono" aria-hidden="true">🩺</span><span>Atención médica</span></label></div>
+          <div><input type="radio" class="btn-check" name="tipo" id="t2" value="rescate"><label class="btn btn-outline-primary w-100 opcion-tipo" for="t2"><span class="icono" aria-hidden="true">🆘</span><span>Rescate</span></label></div>
+          <div><input type="radio" class="btn-check" name="tipo" id="t3" value="agua"><label class="btn btn-outline-primary w-100 opcion-tipo" for="t3"><span class="icono" aria-hidden="true">💧</span><span>Agua</span></label></div>
+          <div><input type="radio" class="btn-check" name="tipo" id="t4" value="alimentos"><label class="btn btn-outline-primary w-100 opcion-tipo" for="t4"><span class="icono" aria-hidden="true">🍞</span><span>Alimentos</span></label></div>
+          <div><input type="radio" class="btn-check" name="tipo" id="t5" value="medicamentos"><label class="btn btn-outline-primary w-100 opcion-tipo" for="t5"><span class="icono" aria-hidden="true">💊</span><span>Medicamentos</span></label></div>
+          <div><input type="radio" class="btn-check" name="tipo" id="t6" value="otro"><label class="btn btn-outline-primary w-100 opcion-tipo" for="t6"><span class="icono" aria-hidden="true">📦</span><span>Otro suministro</span></label></div>
+        </div>
+        <p class="pista" id="pista-tipo"></p>
+      </section>
+
+      <section class="paso" id="paso-sector">
+        <p class="paso-titulo">3. <span aria-hidden="true">📍</span> Ubicación en el mapa</p>
+        <label class="form-label" for="buscar-calle">Indique su ubicación</label>
+        <div class="d-flex gap-2 mb-2">
+          <input class="form-control" id="buscar-calle" placeholder="Escribe tu calle o márcala en el mapa" autocomplete="off" maxlength="120">
+          <button class="btn btn-outline-dark" type="button" id="btn-buscar">Buscar</button>
+        </div>
+        <div id="resultados-calle" class="resultados-calle"></div>
+        <div id="mapa-ciudadano"></div>
+        <button class="btn btn-outline-dark w-100 mt-2" type="button" id="btn-ubicacion">Usar mi ubicación</button>
+      </section>
+
+      <section class="paso" id="paso-urgencia">
+        <p class="paso-titulo">4. Prioridad</p>
+        <div class="urgencias">
+          <div><input type="radio" class="btn-check" name="urgencia" id="u1" value="alta"><label class="btn btn-outline-danger w-100 opcion-tipo" for="u1"><span class="icono" aria-hidden="true">🚨</span><span>Alta</span></label></div>
+          <div><input type="radio" class="btn-check" name="urgencia" id="u2" value="media"><label class="btn btn-outline-warning w-100 opcion-tipo" for="u2"><span class="icono" aria-hidden="true">⚠️</span><span>Media</span></label></div>
+          <div><input type="radio" class="btn-check" name="urgencia" id="u3" value="baja"><label class="btn btn-outline-success w-100 opcion-tipo" for="u3"><span class="icono" aria-hidden="true">✅</span><span>Baja</span></label></div>
+        </div>
+        <p class="pista" id="pista-urgencia"></p>
+      </section>
+
+      <section class="paso" id="paso-detalle">
+        <p class="paso-titulo">5. <span aria-hidden="true">📝</span> Qué está pasando</p>
+        <div class="detalle-grid">
+          <div>
+            <label class="form-label" for="detalle">Describe lo que está pasando</label>
+            <textarea class="form-control" id="detalle" rows="2" maxlength="300"
+                      placeholder="Ej: hay dos personas, una no puede caminar y hay agua en la casa"></textarea>
+            <p class="text-muted small mt-1 mb-0"><span id="cuenta">0</span>/300</p>
+          </div>
+          <div class="medios">
+            <div class="medios-cuadros">
+              <div class="cuadro">
+                <input class="d-none" type="file" id="foto" accept="image/*">
+                <button class="btn btn-medio btn-foto" type="button" id="btn-foto"><span class="icono" aria-hidden="true">📷</span><span>Foto</span></button>
+                <div class="marco">
+                  <img id="foto-previa" class="foto-previa d-none" alt="Vista previa de la foto">
+                  <button class="x-quitar d-none" type="button" id="btn-eliminar-foto" aria-label="Eliminar foto">×</button>
+                </div>
+              </div>
+              <div class="cuadro">
+                <button class="btn btn-medio btn-audio" type="button" id="btn-audio"><span class="icono" aria-hidden="true">🎤</span><span class="etiqueta">Audio</span></button>
+                <button class="x-quitar d-none" type="button" id="btn-eliminar-audio" aria-label="Eliminar audio">×</button>
+                <input class="d-none" type="file" id="audio-archivo" accept="audio/*">
+              </div>
+            </div>
+            <button class="btn btn-medio btn-archivo d-none" type="button" id="btn-audio-archivo"><span class="icono" aria-hidden="true">🎵</span> Elegir audio</button>
+            <audio id="audio-previo" class="audio-previo d-none" controls></audio>
+            <p class="pista" id="estado-foto"></p>
+            <p class="pista" id="estado-audio"></p>
+          </div>
+        </div>
+      </section>
+
+      <div id="resumen-vivo" class="resumen-vivo" aria-live="polite">Escribe tu nombre para empezar.</div>
+      <div id="error" class="alert alert-danger d-none" role="alert"></div>
+      <button class="btn btn-danger btn-ayuda w-100" type="submit" id="enviar">Enviar solicitud</button>
+    </form>
+
+    <section id="confirmacion" class="d-none">
+      <p class="kicker text-success">Solicitud recibida</p>
+      <h1 class="titulo mb-2">Anota este código</h1>
+      <div class="codigo-grande mb-3" id="codigo"></div>
+      <article class="caso-vivo mb-3" id="caso" aria-live="polite">
+        <p class="caso-kicker">Se actualiza solo</p>
+        <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+          <span class="caso-codigo" data-codigo></span>
+          <span data-estado class="badge text-bg-secondary">Pendiente</span>
+        </div>
+        <p class="mb-2" data-mensaje></p>
+        <p class="mb-1"><strong>Nombre:</strong> <span data-nombre></span></p>
+        <p class="mb-1"><strong>Necesidad:</strong> <span data-tipo></span></p>
+        <p class="mb-0"><strong>Ubicación:</strong> <span data-sector></span> · <span data-urgencia class="badge"></span></p>
+      </article>
+      <div class="acciones">
+        <button class="btn btn-outline-dark" type="button" id="otra">Pedir otra ayuda</button>
+        <a class="btn btn-dark" href="/">Volver al inicio</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="/vendor/leaflet/leaflet.js"></script>
+  <script src="/js/geo.js"></script>
+  <script src="/js/comun.js"></script>
+  <script src="/js/ayuda.js?v=5"></script>
+</body>
+</html>

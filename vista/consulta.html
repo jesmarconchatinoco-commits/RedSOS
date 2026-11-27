@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Estado de mi solicitud - RedSOS</title>
+  <link href="/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="/css/estilo.css" rel="stylesheet">
+</head>
+<body>
+  <nav class="navbar navbar-dark bg-dark">
+    <div class="container">
+      <a class="navbar-brand" href="/">RedSOS</a>
+      <span id="insignia-red" class="badge text-bg-secondary">...</span>
+    </div>
+  </nav>
+
+  <main class="container ciudadano py-4">
+    <p class="kicker">Seguimiento</p>
+    <h1 class="titulo mb-2">¿Cómo va tu pedido?</h1>
+    <p class="lead-suave">Si ya pediste ayuda en este celular, cargamos tu código. También puedes escribir otro.</p>
+
+    <form id="form" class="input-group input-group-lg mb-3">
+      <input class="form-control text-uppercase" id="codigo" placeholder="RS-0001" maxlength="10" autocomplete="off" aria-label="Código de la solicitud">
+      <button class="btn btn-dark" type="submit">Consultar</button>
+    </form>
+
+    <article id="resultado" class="caso-vivo d-none" aria-live="polite">
+      <p class="caso-kicker">Se actualiza solo</p>
+      <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+        <span class="caso-codigo" data-codigo></span>
+        <span data-estado class="badge text-bg-secondary"></span>
+      </div>
+      <p class="mb-2" data-mensaje></p>
+      <p class="mb-1"><strong>Nombre:</strong> <span data-nombre></span></p>
+      <p class="mb-1"><strong>Necesidad:</strong> <span data-tipo></span></p>
+      <p class="mb-1"><strong>Referencia:</strong> <span data-referencia></span></p>
+      <p class="mb-1"><strong>Calle:</strong> <span data-sector></span> · <span data-urgencia class="badge"></span></p>
+      <p class="mb-3"><strong>Cuadrante:</strong> <span data-cuadrante></span></p>
+      <button class="btn btn-danger w-100 mb-2" type="button" id="btn-baliza">Activar señal de auxilio</button>
+      <a class="btn btn-outline-dark w-100" href="/ayuda.html">Pedir otra ayuda</a>
+    </article>
+    <div id="error" class="alert alert-danger d-none" role="alert"></div>
+  </main>
+  <div id="baliza-luz"></div>
+
+  <script src="/js/baliza.js"></script>
+  <script src="/js/comun.js"></script>
+  <script src="/js/consulta.js"></script>
+</body>
+</html>

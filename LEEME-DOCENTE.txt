@@ -1,0 +1,26 @@
+RedSOS — cómo probar el sistema
+================================
+
+Este paquete arranca vacío. No trae solicitudes ni fotos de prueba.
+
+1. Instale Node.js 22 o superior (solo una vez):
+   https://nodejs.org
+
+2. Descomprima esta carpeta.
+
+3. Haga doble clic en iniciar.bat
+   Se abre el navegador en la pantalla de conexión.
+
+4. Para pedir ayuda como ciudadano:
+   http://localhost:3000
+
+5. Para atender como brigadista:
+   http://localhost:3000/brigadista.html
+   Usuario: brigadista
+   Contraseña: redsos123
+
+6. Para probarlo desde un celular en la misma red:
+   abra la página que muestra iniciar.bat y use el enlace que aparece.
+   El mapa y el nombre de la calle necesitan que la laptop tenga Internet.
+
+Para detener el sistema, cierre la ventana negra de RedSOS.

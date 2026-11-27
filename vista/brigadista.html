@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel del brigadista - RedSOS</title>
+  <link href="/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="/vendor/leaflet/leaflet.css" rel="stylesheet">
+  <link href="/css/estilo.css?v=10" rel="stylesheet">
+</head>
+<body class="panel-brigadista">
+  <nav class="navbar navbar-dark bg-dark">
+    <div class="container">
+      <a class="navbar-brand" href="/"><span aria-hidden="true">🦺</span> RedSOS · Brigadistas</a>
+      <span id="insignia-red" class="badge text-bg-secondary">...</span>
+    </div>
+  </nav>
+
+  <!-- Login (US-09) -->
+  <main id="vista-login" class="container py-4 login-brigadista">
+    <div class="login-marca">
+      <span class="login-icono" aria-hidden="true">🦺</span>
+      <h1>Panel de brigadistas</h1>
+      <p>Desde esta laptop se ven los casos, se toman y se actualiza el estado. No hace falta Internet.</p>
+    </div>
+    <form id="form-login" class="vstack gap-3">
+      <label class="campo-icono">
+        <span aria-hidden="true">👤</span>
+        <input class="form-control form-control-lg" id="usuario" placeholder="Usuario"
+               autocomplete="username" autocapitalize="none">
+      </label>
+      <label class="campo-icono">
+        <span aria-hidden="true">🔒</span>
+        <input class="form-control form-control-lg" id="clave" type="password" placeholder="Contraseña"
+               autocomplete="current-password">
+      </label>
+      <div id="error-login" class="alert alert-danger d-none mb-0" role="alert"></div>
+      <div id="ok-login" class="alert alert-success d-none mb-0" role="status"></div>
+      <button class="btn btn-entrar btn-lg" type="submit"><span aria-hidden="true">➡️</span> Entrar</button>
+      <button class="btn btn-nuevo btn-lg" type="button" id="ir-crear"><span aria-hidden="true">➕</span> Crear nuevo usuario de brigadista</button>
+      <button class="btn enlace-clave" type="button" id="ir-clave">¿Olvidaste tu contraseña?</button>
+    </form>
+
+    <form id="form-crear" class="vstack gap-3 d-none">
+      <p class="ayuda-cuenta">Elige un usuario corto, tu nombre y una contraseña. Al terminar entras directo al panel.</p>
+      <label class="campo-icono">
+        <span aria-hidden="true">🪪</span>
+        <input class="form-control form-control-lg" id="nuevo-nombre" placeholder="Tu nombre" autocomplete="name" maxlength="80">
+      </label>
+      <label class="campo-icono">
+        <span aria-hidden="true">👤</span>
+        <input class="form-control form-control-lg" id="nuevo-usuario" placeholder="Usuario, ej. ana.lopez" autocomplete="username" autocapitalize="none" maxlength="20">
+      </label>
+      <label class="campo-icono">
+        <span aria-hidden="true">🔒</span>
+        <input class="form-control form-control-lg" id="nuevo-clave" type="password" placeholder="Contraseña (mínimo 6)" autocomplete="new-password">
+      </label>
+      <label class="campo-icono">
+        <span aria-hidden="true">✅</span>
+        <input class="form-control form-control-lg" id="nuevo-clave2" type="password" placeholder="Repite la contraseña" autocomplete="new-password">
+      </label>
+      <div id="error-crear" class="alert alert-danger d-none mb-0" role="alert"></div>
+      <button class="btn btn-entrar btn-lg" type="submit"><span aria-hidden="true">🦺</span> Crear y entrar</button>
+      <button class="btn btn-volver" type="button" data-volver>← Volver a entrar</button>
+    </form>
+
+    <form id="form-clave" class="vstack gap-3 d-none">
+      <p class="ayuda-cuenta">Escribe el usuario que ya tienes y elige una contraseña nueva. La anterior deja de servir.</p>
+      <label class="campo-icono">
+        <span aria-hidden="true">👤</span>
+        <input class="form-control form-control-lg" id="clave-usuario" placeholder="Tu usuario" autocomplete="username" autocapitalize="none" maxlength="20">
+      </label>
+      <label class="campo-icono">
+        <span aria-hidden="true">🔒</span>
+        <input class="form-control form-control-lg" id="clave-nueva" type="password" placeholder="Nueva contraseña" autocomplete="new-password">
+      </label>
+      <label class="campo-icono">
+        <span aria-hidden="true">✅</span>
+        <input class="form-control form-control-lg" id="clave-nueva2" type="password" placeholder="Repite la nueva contraseña" autocomplete="new-password">
+      </label>
+      <div id="error-clave" class="alert alert-danger d-none mb-0" role="alert"></div>
+      <button class="btn btn-entrar btn-lg" type="submit"><span aria-hidden="true">🔑</span> Guardar contraseña</button>
+      <button class="btn btn-volver" type="button" data-volver>← Volver a entrar</button>
+    </form>
+  </main>
+
+  <!-- Panel -->
+  <main id="vista-panel" class="container py-3 d-none">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <span><span aria-hidden="true">🦺</span> Sesión: <strong id="nombre-brigadista"></strong></span>
+      <button class="btn btn-sm btn-outline-secondary" id="salir">🚪 Salir</button>
+    </div>
+
+    <div class="contadores mb-3">
+      <button class="contador" type="button" data-estado="pendiente" aria-pressed="false">
+        <span class="icono" aria-hidden="true">🆘</span>
+        <span class="h3 mb-0" id="c-pendientes">0</span>
+        <small>Pendientes</small>
+      </button>
+      <button class="contador" type="button" data-estado="en_atencion" aria-pressed="false">
+        <span class="icono" aria-hidden="true">🏃</span>
+        <span class="h3 mb-0" id="c-atencion">0</span>
+        <small>En atención</small>
+      </button>
+      <button class="contador" type="button" data-estado="resuelta" aria-pressed="false">
+        <span class="icono" aria-hidden="true">✅</span>
+        <span class="h3 mb-0" id="c-resueltas">0</span>
+        <small>Resueltas</small>
+      </button>
+    </div>
+
+    <div class="d-flex gap-2 mb-2">
+      <select id="f-urgencia" class="form-select form-select-sm" aria-label="Filtrar por urgencia">
+        <option value="">Urgencia</option><option value="alta">🚨 Alta</option>
+        <option value="media">⚠️ Media</option><option value="baja">✅ Baja</option>
+      </select>
+      <select id="f-estado" class="form-select form-select-sm" aria-label="Filtrar por estado">
+        <option value="">Estado</option><option value="pendiente">🆘 Pendiente</option>
+        <option value="en_atencion">🏃 En atención</option><option value="resuelta">✅ Resuelta</option>
+      </select>
+      <button class="btn btn-sm btn-outline-dark text-nowrap" id="btn-alerta">🔔 Activar alertas</button>
+    </div>
+
+    <div id="alerta-nueva" class="alert alert-danger d-none fw-semibold" role="alert"></div>
+    <div id="aviso" class="alert alert-warning d-none" role="alert"></div>
+    <div id="lista" class="vstack gap-2"></div>
+    <p id="vacio" class="text-center text-muted d-none">No hay solicitudes con ese filtro.</p>
+    <p class="text-center text-muted small mt-3">Se actualiza solo cada 3 segundos. Toca una tarjeta para ver el detalle.</p>
+  </main>
+
+  <div id="elige-accion" class="elige-accion d-none" role="dialog" aria-modal="true" aria-labelledby="elige-titulo">
+    <div class="elige-caja">
+      <div class="elige-icono" id="elige-icono" aria-hidden="true">✅</div>
+      <p class="elige-codigo" id="elige-codigo">RS-0000</p>
+      <h2 id="elige-titulo">Confirmar</h2>
+      <p id="elige-texto"></p>
+      <div class="elige-opciones">
+        <button class="elige-opcion elige-si" type="button" id="elige-si"><span class="elige-bola" aria-hidden="true">✓</span><span id="elige-si-texto">Sí, confirmar</span></button>
+        <button class="elige-opcion elige-no" type="button" id="elige-no"><span class="elige-bola" aria-hidden="true">✕</span><span>No, dejarlo</span></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="visor-foto" class="visor-foto d-none" role="dialog" aria-modal="true" aria-label="Foto completa">
+    <button class="visor-cerrar" type="button" id="visor-cerrar" aria-label="Cerrar">×</button>
+    <img id="visor-img" alt="Foto completa">
+  </div>
+
+  <section id="caja-negra" class="caja-negra d-none" aria-live="polite">
+    <p id="caja-modo" class="caja-modo">Conectado al nodo</p>
+    <p id="caja-rumbo" class="caja-rumbo">Calculando distancia…</p>
+    <p id="caja-meta" class="mb-0"></p>
+    <div id="mapa-rescate"></div>
+    <button class="btn btn-light" type="button" id="caja-volver">↩️ Volver al panel</button>
+  </section>
+
+  <script src="/vendor/leaflet/leaflet.js"></script>
+  <script src="/js/geo.js"></script>
+  <script src="/js/teselas.js"></script>
+  <script src="/js/comun.js"></script>
+  <script src="/js/panel.js?v=10"></script>
+</body>
+</html>
